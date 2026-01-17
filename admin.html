@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مركز القيادة - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #FFD700; --bg: #050505; --card: rgba(255,255,255,0.03); --border: rgba(255,215,0,0.15); }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: #fff; min-height: 100vh; overflow-x: hidden; display: flex; flex-direction: column; }
+
+        /* شاشة القفل */
+        #lockScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; display: flex; align-items: center; justify-content: center; }
+        .lock-box { background: #111; padding: 30px; border-radius: 30px; border: 1px solid var(--primary); text-align: center; width: 90%; max-width: 320px; box-shadow: 0 0 30px rgba(255,215,0,0.2); }
+        .lock-input { width: 100%; padding: 15px; background: #000; border: 1px solid var(--border); border-radius: 15px; color: var(--primary); text-align: center; font-size: 24px; outline: none; margin-bottom: 20px; }
+        .unlock-btn { width: 100%; padding: 15px; background: var(--primary); color: #000; border: none; border-radius: 15px; font-weight: 900; cursor: pointer; transition: 0.3s; }
+
+        /* الواجهة الرئيسية */
+        #adminPanel { display: none; flex-direction: column; width: 100%; min-height: 100vh; }
+        .sidebar { width: 100%; background: #0a0a0a; border-bottom: 1px solid var(--border); padding: 10px; display: flex; overflow-x: auto; white-space: nowrap; gap: 10px; position: sticky; top: 0; z-index: 1000; }
+        .nav-btn { padding: 10px 20px; border: 1px solid transparent; background: none; color: #aaa; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 13px; }
+        .nav-btn.active { background: var(--card); color: var(--primary); border-color: var(--primary); }
+        
+        .main-content { flex: 1; padding: 20px; overflow-y: auto; background: radial-gradient(circle at top right, #111, #050505); }
+        .data-table-container { width: 100%; overflow-x: auto; background: var(--card); border-radius: 20px; border: 1px solid var(--border); margin-top: 15px; }
+        .data-table { width: 100%; border-collapse: collapse; min-width: 500px; }
+        .data-table th { background: rgba(255,215,0,0.05); padding: 12px; color: var(--primary); text-align: right; font-size: 13px; }
+        .data-table td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.03); font-size: 12px; }
+        
+        .btn-action { padding: 6px 12px; border-radius: 8px; border: none; cursor: pointer; font-size: 11px; margin-left: 5px; font-weight: bold; }
+        .btn-edit { background: #2ed573; color: white; }
+        .btn-ban { background: #ff4757; color: white; }
+
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; align-items: center; justify-content: center; z-index: 5000; padding: 20px; }
+        .modal-box { background: #111; border: 1px solid var(--primary); padding: 25px; border-radius: 25px; width: 100%; max-width: 450px; text-align: right; max-height: 90vh; overflow-y: auto; }
+        .admin-input { width: 100%; padding: 12px; background: #222; border: 1px solid #444; border-radius: 12px; color: #fff; outline: none; margin-bottom: 15px; font-size: 14px; }
+        label { color: var(--primary); font-size: 11px; margin-bottom: 5px; display: block; }
+
+        @media (min-width: 768px) {
+            #adminPanel { flex-direction: row; }
+            .sidebar { width: 240px; height: 100vh; flex-direction: column; border-bottom: none; border-left: 1px solid var(--border); overflow-x: hidden; }
+            .nav-btn { width: 100%; text-align: right; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="lockScreen">
+        <div class="lock-box">
+            <i class="fas fa-user-shield" style="font-size: 40px; color: var(--primary); margin-bottom: 15px;"></i>
+            <h2 style="color:var(--primary); margin-bottom:20px;">نظام ابن هادي</h2>
+            <input type="password" id="passCode" class="lock-input" placeholder="*****">
+            <button class="unlock-btn" style="width:100%" onclick="verifyAccess()">فتح النظام</button>
+        </div>
+    </div>
+
+    <div id="adminPanel">
+        <div class="sidebar">
+            <h2 style="color:var(--primary); text-align:center; margin: 15px 0; font-size: 18px;">لوحة التحكم</h2>
+            <button class="nav-btn active" id="tabUsers" onclick="switchTab('users')"><i class="fas fa-users"></i> الأعضاء</button>
+            <button class="nav-btn" id="tabRooms" onclick="switchTab('rooms')"><i class="fas fa-door-open"></i> الغرف</button>
+            <button class="nav-btn" id="tabNotice" onclick="switchTab('notice')"><i class="fas fa-bullhorn"></i> إعلان عام</button>
+            <button class="nav-btn" onclick="window.location.href='koml.html'"><i class="fas fa-comments"></i> الشات</button>
+        </div>
+
+        <div class="main-content">
+            <div id="usersSection">
+                <h1>إدارة الأعضاء</h1>
+                <div class="data-table-container">
+                    <table class="data-table">
+                        <thead><tr><th>المستخدم</th><th>الرتبة</th><th>النقاط</th><th>الإجراءات</th></tr></thead>
+                        <tbody id="userTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="roomsSection" style="display:none">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h1>الغرف</h1>
+                    <button class="btn-action btn-edit" onclick="openRoomModal(null)">+ غرفة جديدة</button>
+                </div>
+                <div class="data-table-container">
+                    <table class="data-table">
+                        <thead><tr><th>اسم الغرفة</th><th>الحماية</th><th>الإجراءات</th></tr></thead>
+                        <tbody id="roomTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="noticeSection" style="display:none">
+                <h1>بث إعلان شامل</h1>
+                <div style="background:var(--card); padding:20px; border-radius:20px; border:1px solid var(--border);">
+                    <label>نوع التصميم</label>
+                    <select id="noticeType" class="admin-input">
+                        <option value="normal">إعلان (أخضر)</option>
+                        <option value="important">تنبيه (برتقالي)</option>
+                    </select>
+                    <label>نص الرسالة</label>
+                    <textarea id="noticeMsg" class="admin-input" style="height:100px;"></textarea>
+                    <label>رابط التوجيه</label>
+                    <input type="text" id="noticeLink" class="admin-input">
+                    <button class="unlock-btn" style="width:100%" onclick="sendStyledNotice()">بث الآن 🚀</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل العضو -->
+    <div id="editUserModal" class="modal">
+        <div class="modal-box">
+            <h3 id="editUserName">تعديل بيانات العضو</h3>
+            <label>الاسم</label><input type="text" id="editName" class="admin-input">
+            <label>النقاط</label><input type="number" id="editPoints" class="admin-input">
+            <label>الرتبة العامة</label>
+            <select id="editRank" class="admin-input">
+                <option value="عضو">عضو</option><option value="VIP">VIP</option><option value="مشرف">مشرف</option><option value="مدير">مدير</option><option value="مالك">مالك</option>
+            </select>
+            <button class="unlock-btn" style="width:100%" onclick="saveUser()">حفظ التعديلات</button>
+            <button class="nav-btn" style="width:100%; margin-top:10px;" onclick="closeModals()">إلغاء</button>
+        </div>
+    </div>
+
+    <!-- نافذة الغرف -->
+    <div id="roomManageModal" class="modal">
+        <div class="modal-box">
+            <h3 id="roomModalTitle">إعدادات الغرفة</h3>
+            <label>اسم الغرفة</label><input type="text" id="roomName" class="admin-input">
+            <label>رابط الصورة</label><input type="text" id="roomImage" class="admin-input">
+            <label>كلمة المرور</label><input type="text" id="roomPass" class="admin-input">
+            <button class="unlock-btn" style="width:100%" onclick="saveRoom()">حفظ</button>
+            <button class="nav-btn" style="width:100%; margin-top:10px;" onclick="closeModals()">إغلاق</button>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+
+    <script>
+        const PIN = "12345";
+        let targetUid = null, activeRoomId = null;
+
+        function verifyAccess() {
+            if (document.getElementById('passCode').value === PIN) {
+                document.getElementById('lockScreen').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'flex';
+                initAdminLogic();
+            } else { alert("الرمز خطأ!"); }
+        }
+
+        function initAdminLogic() {
+            if (typeof db === 'undefined') return setTimeout(initAdminLogic, 500);
+            db.ref('users').on('value', snap => {
+                const body = document.getElementById('userTableBody');
+                body.innerHTML = '';
+                snap.forEach(child => {
+                    const u = child.val(), uid = child.key;
+                    body.innerHTML += `<tr>
+                        <td>${u.username}</td><td>${u.rank}</td><td>${u.points || 0}</td>
+                        <td><button class="btn-action btn-edit" onclick="openUserEdit('${uid}', '${u.username}', ${u.points || 0}, '${u.rank}')">تعديل</button>
+                        <button class="btn-action btn-ban" onclick="banUser('${uid}')">حظر</button></td></tr>`;
+                });
+            });
+            db.ref('rooms').on('value', snap => {
+                const body = document.getElementById('roomTableBody');
+                body.innerHTML = '';
+                snap.forEach(child => {
+                    const r = child.val(), rid = child.key;
+                    body.innerHTML += `<tr><td>${r.name}</td><td>${r.password ? '🔒' : '🔓'}</td>
+                        <td><button class="btn-action btn-edit" onclick="openRoomModal('${rid}')">تعديل</button>
+                        <button class="btn-action btn-ban" onclick="deleteRoom('${rid}')">حذف</button></td></tr>`;
+                });
+            });
+        }
+
+        function saveUser() {
+            let pts = parseInt(document.getElementById('editPoints').value);
+            if (isNaN(pts)) pts = 0; // حل مشكلة NaN نهائياً
+            db.ref('users/' + targetUid).update({
+                username: document.getElementById('editName').value,
+                points: pts,
+                rank: document.getElementById('editRank').value
+            }).then(() => closeModals());
+        }
+
+        function openUserEdit(uid, name, pts, rank) {
+            targetUid = uid;
+            document.getElementById('editName').value = name;
+            document.getElementById('editPoints').value = pts;
+            document.getElementById('editRank').value = rank;
+            document.getElementById('editUserModal').style.display = 'flex';
+        }
+
+        function openRoomModal(rid) {
+            activeRoomId = rid;
+            if(rid) {
+                db.ref('rooms/'+rid).once('value').then(s => {
+                    const r = s.val();
+                    document.getElementById('roomName').value = r.name;
+                    document.getElementById('roomImage').value = r.image || "";
+                    document.getElementById('roomPass').value = r.password || "";
+                });
+            } else {
+                document.getElementById('roomName').value = "";
+                document.getElementById('roomImage').value = "";
+                document.getElementById('roomPass').value = "";
+            }
+            document.getElementById('roomManageModal').style.display = 'flex';
+        }
+
+        function saveRoom() {
+            const data = { name: document.getElementById('roomName').value, image: document.getElementById('roomImage').value, password: document.getElementById('roomPass').value };
+            const ref = activeRoomId ? db.ref('rooms/'+activeRoomId) : db.ref('rooms').push();
+            ref.update(data).then(() => closeModals());
+        }
+
+        function sendStyledNotice() {
+            const type = document.getElementById('noticeType').value;
+            const msg = document.getElementById('noticeMsg').value.trim();
+            const link = document.getElementById('noticeLink').value.trim();
+            if (!msg) return alert("اكتب الإعلان!");
+            const bgImg = (type === 'normal') ? 'https://upload.3dlat.com/uploads/3dlat.com_12_18_89cc_690696cf0df31.png' : 'https://upload.3dlat.com/uploads/3dlat.com_12_18_89cc_060fcbd600672.png';
+            db.ref('rooms').once('value').then(rooms => {
+                rooms.forEach(room => {
+                    db.ref(`messages/${room.key}`).push().set({
+                        senderName: "الإدارة",
+                        content: `<div style="width:100%; max-width:400px; height:120px; background:url('${bgImg}') no-repeat center; background-size:contain; margin:10px auto; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 40px; color:#fff; text-align:center;">
+                                    <div style="font-weight:bold; font-size:13px;">${msg}</div>
+                                    ${link ? `<a href="${link}" target="_blank" style="padding:4px 12px; background:rgba(255,255,255,0.2); border:1px solid #fff; color:#fff; border-radius:20px; font-size:10px; text-decoration:none; margin-top:5px;">اضغط هنا</a>` : ''}
+                                  </div>`,
+                        isSystem: true, timestamp: firebase.database.ServerValue.TIMESTAMP
+                    });
+                });
+                alert("تم الإرسال!");
+            });
+        }
+
+        function deleteRoom(id) { if(confirm("حذف الغرفة؟")) db.ref('rooms/'+id).remove(); }
+        function banUser(uid) { if(confirm("حظر؟")) db.ref('users/'+uid).update({ isBanned: true }); }
+        function switchTab(tab) {
+            document.getElementById('usersSection').style.display = tab === 'users' ? 'block' : 'none';
+            document.getElementById('roomsSection').style.display = tab === 'rooms' ? 'block' : 'none';
+            document.getElementById('noticeSection').style.display = tab === 'notice' ? 'block' : 'none';
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+        }
+        function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
+    </script>
+</body>
+</html>

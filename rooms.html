@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>المملكة - غرف الدردشة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+
+    <style>
+        :root { --primary: #FFD700; --bg: #050505; --glass: rgba(255, 255, 255, 0.03); }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+            color: #fff; min-height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+        }
+
+        /* شريط إحصائيات المستخدم */
+        .user-stat-bar {
+            background: rgba(10, 10, 10, 0.95); backdrop-filter: blur(20px);
+            padding: 15px 25px; border-bottom: 2px solid rgba(255,215,0,0.2);
+            display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000;
+        }
+        .user-mini-info { display: flex; align-items: center; gap: 15px; }
+        .user-mini-avatar { width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--primary); object-fit: cover; }
+        .user-mini-name { font-weight: 900; font-size: 16px; color: #fff; }
+        
+        .stat-actions { display: flex; align-items: center; gap: 12px; }
+        .user-mini-points { font-size: 13px; color: var(--primary); background: rgba(255,215,0,0.1); padding: 5px 15px; border-radius: 20px; font-weight: 900; border: 1px solid rgba(255,215,0,0.2); }
+        
+        .logout-btn { 
+            width: 38px; height: 38px; border-radius: 10px; background: rgba(255,71,87,0.1); 
+            border: 1px solid #ff4757; color: #ff4757; display: flex; align-items: center; 
+            justify-content: center; cursor: pointer; transition: 0.3s; 
+        }
+        .logout-btn:hover { background: #ff4757; color: #fff; }
+
+        /* شريط الأخبار */
+        .news-ticker { background: #FFD700; color: #000; padding: 6px 0; overflow: hidden; white-space: nowrap; font-size: 13px; font-weight: 900; }
+        .news-content { display: inline-block; animation: ticker 30s linear infinite; }
+        @keyframes ticker { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+        /* تصنيفات الغرف */
+        .categories-bar { display: flex; gap: 10px; padding: 15px 20px; overflow-x: auto; scrollbar-width: none; }
+        .cat-btn { background: var(--glass); border: 1px solid rgba(255,215,0,0.1); padding: 8px 20px; border-radius: 15px; color: #fff; font-size: 12px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+        .cat-btn.active { background: var(--primary); color: #000; }
+
+        /* شريط المهام السريعة */
+        .quick-tasks-bar { display: flex; justify-content: space-around; padding: 15px 20px; background: rgba(255,255,255,0.02); border-bottom: 1px solid rgba(255,215,0,0.1); margin-bottom: 15px; }
+        .task-item { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; transition: 0.3s; text-decoration: none; color: inherit; }
+        .task-item:hover { transform: translateY(-5px); }
+        .task-icon { width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); border: 2px solid transparent; }
+        .task-label { font-size: 11px; font-weight: 900; color: #eee; }
+        .icon-points { background: rgba(255, 215, 0, 0.1); color: #FFD700; border-color: #FFD700; }
+        .icon-adventures { background: rgba(155, 89, 182, 0.1); color: #9b59b6; border-color: #9b59b6; }
+        .icon-random { background: rgba(52, 152, 219, 0.1); color: #3498db; border-color: #3498db; }
+
+        /* الغرف */
+        .rooms-container { flex: 1; padding: 10px 20px 30px; display: flex; flex-direction: column; align-items: center; }
+        .section-title { font-size: 14px; color: var(--primary); margin-bottom: 15px; font-weight: 900; width: 100%; max-width: 1000px; display: flex; align-items: center; gap: 8px; }
+        .rooms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 15px; width: 100%; max-width: 1000px; }
+        .room-card { background: var(--glass); border: 1px solid rgba(255,215,0,0.1); border-radius: 25px; padding: 15px; text-align: center; transition: 0.3s; cursor: pointer; position: relative; }
+        .room-card:hover { transform: translateY(-5px); border-color: var(--primary); background: rgba(255,215,0,0.08); }
+        .room-card.featured { border: 2px solid var(--primary); box-shadow: 0 0 20px rgba(255,215,0,0.2); }
+        .room-img { width: 75px; height: 70px; border-radius: 50%; border: 2px solid var(--primary); margin-bottom: 10px; object-fit: cover; }
+        .room-name { font-size: 16px; font-weight: 900; color: #fff; margin-bottom: 5px; }
+        .online-count { color: #2ed573; font-weight: 900; font-size: 11px; }
+
+        @media (max-width: 600px) { .rooms-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
+    </style>
+</head>
+<body>
+
+    <div class="user-stat-bar">
+        <div class="user-mini-info">
+            <img id="userBarAvatar" src="" class="user-mini-avatar">
+            <div>
+                <div id="userBarName" class="user-mini-name">الملك...</div>
+                <div id="userBarRank" style="font-size: 10px; color: #FFD700; font-weight: bold;">جاري المزامنة</div>
+            </div>
+        </div>
+        <div class="stat-actions">
+            <div id="userBarPoints" class="user-mini-points">0 <i class="fas fa-coins"></i></div>
+            <div class="logout-btn" onclick="logoutUser()" title="تسجيل الخروج">
+                <i class="fas fa-power-off"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="news-ticker">
+        <div class="news-content">
+            ✨ أهلاً بكم في دردشات ابن هادي الملكية.. استمتعوا بأرقى الأوقات ✨ | 📢 الإدارة ترحب بكم في النسخة الجديدة والمطورة..
+        </div>
+    </div>
+
+    <div class="categories-bar">
+        <button class="cat-btn active" onclick="filterRooms('all')">الكل</button>
+        <button class="cat-btn" onclick="filterRooms('عام')">غرف عامة</button>
+        <button class="cat-btn" onclick="filterRooms('مسابقات')">مسابقات</button>
+        <button class="cat-btn" onclick="filterRooms('بنات')">غرف بنات</button>
+        <button class="cat-btn" onclick="filterRooms('شباب')">غرف شباب</button>
+    </div>
+
+    <div class="quick-tasks-bar">
+        <a href="earn-points.html" class="task-item">
+            <div class="task-icon icon-points"><i class="fas fa-coins"></i></div>
+            <span class="task-label">اربح نقاط</span>
+        </a>
+        <a href="games.html" class="task-item">
+            <div class="task-icon icon-adventures"><i class="fas fa-gamepad"></i></div>
+            <span class="task-label">المغامرات</span>
+        </a>
+        <a href="random-chat.html" class="task-item">
+            <div class="task-icon icon-random"><i class="fas fa-random"></i></div>
+            <span class="task-label">شات عشوائي</span>
+        </a>
+    </div>
+
+    <div class="rooms-container">
+        <div class="section-title"><i class="fas fa-door-open"></i> كافة الغرف</div>
+        <div class="rooms-grid" id="roomsList"></div>
+    </div>
+
+    <script>
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                db.ref('users/' + user.uid).on('value', snap => {
+                    const data = snap.val();
+                    if (data) {
+                        document.getElementById('userBarAvatar').src = data.avatar || 'https://ui-avatars.com/api/?name=User';
+                        document.getElementById('userBarName').textContent = data.username;
+                        document.getElementById('userBarPoints').innerHTML = `${data.points || 0} <i class="fas fa-coins"></i>`;
+                        document.getElementById('userBarRank').textContent = data.rank || "عضو";
+                    }
+                });
+                loadRooms();
+            } else { window.location.href = 'login.html'; }
+        });
+
+        function logoutUser() {
+            if (confirm("هل أنت متأكد من تسجيل الخروج؟")) {
+                firebase.auth().signOut().then(() => { window.location.href = 'index.html'; });
+            }
+        }
+
+        function loadRooms() {
+            db.ref('rooms').on('value', snapshot => {
+                const list = document.getElementById('roomsList');
+                list.innerHTML = '';
+                let i = 0;
+                snapshot.forEach(child => {
+                    const room = child.val();
+                    const card = document.createElement('div');
+                    card.className = `room-card ${i === 0 ? 'featured' : ''}`;
+                    card.onclick = () => window.location.href = `koml.html?roomId=${child.key}`;
+                    card.innerHTML = `
+                        <img src="${room.image || 'https://ui-avatars.com/api/?name='+room.name}" class="room-img">
+                        <div class="room-name">${room.name}</div>
+                        <div class="online-count"><i class="fas fa-users"></i> متواجد حالياً</div>
+                    `;
+                    list.appendChild(card);
+                    i++;
+                });
+            });
+        }
+    </script>
+</body>
+</html>

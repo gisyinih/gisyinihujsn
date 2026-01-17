@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دردشات ابن هادي - تسجيل الدخول</title>
+    
+    <!-- الروابط الخارجية -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    
+    <style>
+        :root {
+            --primary: #FFD700;
+            --secondary: #FF6B00;
+            --bg-dark: #0a0a0a;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text: #ffffff;
+            --error: #ff4757;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: var(--text);
+        }
+
+        /* الخلفية المتحركة */
+        .bg-glow {
+            position: absolute; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, #1a1a1a 0%, #000 100%);
+            z-index: -1;
+        }
+
+        /* شاشة التحميل الأولية */
+        #initialLoader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-dark);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 2000;
+        }
+
+        /* حاوية التسجيل */
+        .login-card {
+            width: 90%; max-width: 400px;
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 40px 30px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            display: none; /* مخفية حتى يتم التحقق */
+        }
+
+        .header { text-align: center; margin-bottom: 35px; }
+        .icon-box {
+            width: 70px; height: 70px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px; color: #000; margin: 0 auto 15px;
+        }
+
+        .form-group { margin-bottom: 20px; position: relative; }
+        input {
+            width: 100%; background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px; padding: 15px 45px 15px 15px;
+            color: #fff; outline: none;
+        }
+
+        .btn-primary {
+            width: 100%; background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none; padding: 15px; border-radius: 15px;
+            color: #000; font-weight: 800; cursor: pointer;
+        }
+
+        .alert {
+            padding: 12px; border-radius: 10px; font-size: 13px;
+            margin-bottom: 20px; display: none; text-align: center;
+        }
+        .alert-error { background: rgba(255, 71, 87, 0.1); color: var(--error); border: 1px solid rgba(255, 71, 87, 0.2); }
+
+        .spinner {
+            width: 50px; height: 50px;
+            border: 3px solid rgba(255, 215, 0, 0.1);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow"></div>
+
+    <!-- شاشة التحميل الأولية -->
+    <div id="initialLoader">
+        <div class="spinner"></div>
+        <p style="margin-top: 20px; color: var(--primary);">جاري التحقق...</p>
+    </div>
+
+    <div class="login-card" id="loginCard">
+        <div class="header">
+            <div class="icon-box"><i class="fas fa-crown"></i></div>
+            <h2 id="formTitle">تسجيل الدخول</h2>
+        </div>
+
+        <div id="alertBox" class="alert alert-error"></div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <input type="email" id="loginEmail" placeholder="البريد الإلكتروني" required>
+            </div>
+            <div class="form-group">
+                <input type="password" id="loginPassword" placeholder="كلمة المرور" required>
+            </div>
+            <button type="submit" class="btn-primary">دخول</button>
+        </form>
+
+        <form id="registerForm" style="display: none;">
+            <div class="form-group">
+                <input type="text" id="regName" placeholder="الاسم الكامل" required>
+            </div>
+            <div class="form-group">
+                <input type="email" id="regEmail" placeholder="البريد الإلكتروني" required>
+            </div>
+            <div class="form-group">
+                <input type="password" id="regPassword" placeholder="كلمة المرور (6 أحرف فأكثر)" required>
+            </div>
+            <button type="submit" class="btn-primary">إنشاء حساب</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 20px;">
+            <span id="toggleText" style="color: var(--primary); cursor: pointer;" onclick="toggleForms()">ليس لديك حساب؟ سجل الآن</span>
+        </div>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBpXttCdB3QXFY_EtJHvulTnHnQF87skJY",
+            authDomain: "poor-ko.firebaseapp.com",
+            databaseURL: "https://poor-ko-default-rtdb.firebaseio.com",
+            projectId: "poor-ko",
+            storageBucket: "poor-ko.firebasestorage.app",
+            messagingSenderId: "308580632283",
+            appId: "1:308580632283:web:ce43d2ec53af9cce372efe",
+            measurementId: "G-NB3HK0V93P"
+        };
+        
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.database();
+
+        // --- التحقق من حالة المستخدم فور تحميل الصفحة ---
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                // المستخدم مسجل دخوله، وجهه مباشرة للغرف
+                window.location.href = "rooms.html";
+            } else {
+                // المستخدم غير مسجل، أخفِ شاشة التحميل واظهر بطاقة الدخول
+                document.getElementById('initialLoader').style.display = 'none';
+                document.getElementById('loginCard').style.display = 'block';
+            }
+        });
+
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const alertBox = document.getElementById('alertBox');
+
+        function toggleForms() {
+            const isLogin = loginForm.style.display !== 'none';
+            loginForm.style.display = isLogin ? 'none' : 'block';
+            registerForm.style.display = isLogin ? 'block' : 'none';
+            document.getElementById('formTitle').textContent = isLogin ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
+            document.getElementById('toggleText').textContent = isLogin ? 'لديك حساب؟ سجل دخول' : 'ليس لديك حساب؟ سجل الآن';
+        }
+
+        loginForm.onsubmit = (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const pass = document.getElementById('loginPassword').value;
+            auth.signInWithEmailAndPassword(email, pass).catch(err => {
+                alertBox.textContent = "خطأ في تسجيل الدخول";
+                alertBox.style.display = 'block';
+            });
+        };
+
+        registerForm.onsubmit = (e) => {
+            e.preventDefault();
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const pass = document.getElementById('regPassword').value;
+            auth.createUserWithEmailAndPassword(email, pass).then(cred => {
+                db.ref('users/' + cred.user.uid).set({
+                    username: name, email: email, points: 100, rank: "عضو"
+                }).then(() => window.location.href = "rooms.html");
+            }).catch(err => {
+                alertBox.textContent = "خطأ في إنشاء الحساب";
+                alertBox.style.display = 'block';
+            });
+        };
+    </script>
+</body>
+</html>

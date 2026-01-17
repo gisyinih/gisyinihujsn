@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>إعدادات المملكة الملكية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --primary: #FFD700; --bg: #050505; --glass: rgba(255, 255, 255, 0.03); }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%); color: #fff; font-family: 'Tajawal', sans-serif; margin: 0; min-height: 100vh; padding: 20px; }
+        
+        .header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; border-bottom: 1px solid var(--glass); padding-bottom: 15px; }
+        .back-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--glass); border: 1px solid var(--primary); color: var(--primary); display: flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; }
+        
+        .tabs { display: flex; gap: 10px; margin-bottom: 25px; overflow-x: auto; scrollbar-width: none; }
+        .tab-btn { background: var(--glass); border: 1px solid rgba(255,215,0,0.1); color: #fff; padding: 10px 20px; border-radius: 12px; cursor: pointer; font-weight: 900; white-space: nowrap; transition: 0.3s; }
+        .tab-btn.active { background: var(--primary); color: #000; border-color: #fff; }
+
+        .content-section { background: rgba(255,255,255,0.02); border: 1px solid var(--glass); border-radius: 25px; padding: 25px; display: none; }
+        .content-section.active { display: block; }
+
+        label { display: block; margin-bottom: 10px; font-size: 14px; color: var(--primary); font-weight: 900; text-align: right; }
+        input, select, textarea { width: 100%; background: #111; border: 1px solid var(--glass); border-radius: 15px; padding: 15px; color: #fff; margin-bottom: 20px; font-family: inherit; text-align: right; }
+        input:focus { border-color: var(--primary); }
+
+        .save-btn { background: var(--primary); color: #000; border: none; padding: 15px; border-radius: 15px; font-weight: 900; width: 100%; cursor: pointer; transition: 0.3s; }
+        .btn-danger { background: rgba(255,71,87,0.1); border: 1px solid #ff4757; color: #ff4757; padding: 12px; border-radius: 12px; cursor: pointer; width: 100%; margin-bottom: 10px; font-weight: bold; }
+
+        #notification { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #111; color: #fff; padding: 15px 30px; border-radius: 20px; border: 2px solid var(--primary); z-index: 10000; display: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a id="backLink" class="back-btn"><i class="fas fa-chevron-right"></i></a>
+        <h2>إعدادات المملكة الملكية</h2>
+    </div>
+
+    <div class="tabs">
+        <button id="btn-basic" class="tab-btn active" onclick="switchTab('basic')">الأساسيات</button>
+        <button id="btn-moderation" class="tab-btn" onclick="switchTab('moderation')">الإشراف</button>
+        <button id="btn-appearance" class="tab-btn" onclick="switchTab('appearance')">المظهر</button>
+    </div>
+
+    <!-- قسم الأساسيات -->
+    <div id="section-basic" class="content-section active">
+        <label>اسم الغرفة</label>
+        <input type="text" id="roomName" placeholder="أدخل اسم الغرفة الجديد...">
+        <label>رسالة الترحيب</label>
+        <textarea id="roomWelcome" rows="4" placeholder="تظهر للأعضاء عند الدخول..."></textarea>
+        <button class="save-btn" onclick="saveBasic()">حفظ التعديلات ✨</button>
+    </div>
+
+    <!-- قسم الإشراف -->
+    <div id="section-moderation" class="content-section">
+        <div style="background: rgba(255,0,0,0.05); padding: 15px; border-radius: 15px; margin-bottom: 20px; border: 1px solid rgba(255,0,0,0.1);">
+            <label style="color: #ff4757;">المستخدمون المحظورون</label>
+            <div id="banList" style="max-height: 200px; overflow-y: auto; font-size: 12px; color: #aaa; text-align: right; padding: 10px;">
+                جاري التحميل...
+            </div>
+        </div>
+        <button class="btn-danger" onclick="clearAllMessages()">تنظيف ساحة الدردشة 🧹</button>
+        <button class="btn-danger" onclick="unbanAll()">فك حظر الجميع 🔓</button>
+    </div>
+
+    <!-- قسم المظهر -->
+    <div id="section-appearance" class="content-section">
+        <label>لون السمة الرئيسي</label>
+        <input type="color" id="primaryColor" style="height: 60px; cursor: pointer; background: none; border: none; padding: 0;">
+        <label>نوع الخط الملكي</label>
+        <select id="fontFamily">
+            <option value="'Tajawal', sans-serif">تاجوال (افتراضي)</option>
+            <option value="'Cairo', sans-serif">القاهرة</option>
+            <option value="Arial">Arial</option>
+        </select>
+        <button class="save-btn" onclick="saveAppearance()">تطبيق المظهر</button>
+    </div>
+
+    <div id="notification"></div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const roomId = urlParams.get('roomId') || 'general';
+        document.getElementById('backLink').href = `koml.html?roomId=${roomId}`;
+
+        function showNotify(msg) {
+            const el = document.getElementById('notification');
+            el.textContent = msg; el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 3000);
+        }
+
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                db.ref(`users/${user.uid}`).once('value').then(snap => {
+                    const data = snap.val();
+                    if (data.rank !== 'مالك' && data.rank !== 'مدير') {
+                        alert("عذراً، هذه المنطقة للمسؤولين فقط!");
+                        window.location.href = `koml.html?roomId=${roomId}`;
+                    }
+                    loadData();
+                });
+            } else { window.location.href = 'login.html'; }
+        });
+
+        function switchTab(tab) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('section-' + tab).classList.add('active');
+            document.getElementById('btn-' + tab).classList.add('active');
+            if (tab === 'moderation') loadBans();
+        }
+
+        function loadData() {
+            db.ref(`rooms/${roomId}`).once('value', snap => {
+                const d = snap.val();
+                if (d) {
+                    document.getElementById('roomName').value = d.name || "";
+                    document.getElementById('roomWelcome').value = d.welcomeTitle || "";
+                }
+            });
+        }
+
+        function saveBasic() {
+            const name = document.getElementById('roomName').value.trim();
+            const welcome = document.getElementById('roomWelcome').value.trim();
+            if(!name) return showNotify("الاسم مطلوب!");
+            db.ref(`rooms/${roomId}`).update({ name, welcomeTitle: welcome }).then(() => showNotify("تم حفظ الإعدادات بنجاح ✅"));
+        }
+
+        function loadBans() {
+            const list = document.getElementById('banList');
+            db.ref(`rooms/${roomId}/banned`).on('value', snap => {
+                const bans = snap.val() || {};
+                list.innerHTML = Object.keys(bans).length ? "" : "لا يوجد محظورين حالياً";
+                Object.keys(bans).forEach(uid => {
+                    const div = document.createElement('div');
+                    div.style = "display:flex; justify-content:space-between; padding:10px; border-bottom:1px solid #222; align-items:center;";
+                    div.innerHTML = `<span>ID: ${uid.substring(0,8)}</span> <button onclick="unbanUser('${uid}')" style="color:var(--primary); background:none; border:none; cursor:pointer;">فك الحظر</button>`;
+                    list.appendChild(div);
+                });
+            });
+        }
+
+        function unbanUser(uid) {
+            db.ref(`rooms/${roomId}/banned/${uid}`).remove().then(() => showNotify("تم فك الحظر"));
+        }
+
+        function clearAllMessages() {
+            if (confirm("هل تريد مسح كافة الرسائل؟")) db.ref(`messages/${roomId}`).remove().then(() => showNotify("تم تنظيف الشات 🧹"));
+        }
+
+        function unbanAll() {
+            if (confirm("فك حظر الجميع؟")) db.ref(`rooms/${roomId}/banned`).remove().then(() => showNotify("تم فك حظر الجميع"));
+        }
+
+        function saveAppearance() {
+            const color = document.getElementById('primaryColor').value;
+            const font = document.getElementById('fontFamily').value;
+            db.ref(`rooms/${roomId}/appearance`).set({ primaryColor: color, fontFamily: font }).then(() => showNotify("تم تطبيق المظهر الجديد 🎨"));
+        }
+    </script>
+</body>
+</html>

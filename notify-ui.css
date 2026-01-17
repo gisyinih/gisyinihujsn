@@ -1,0 +1,20 @@
+/* تنسيق الإعلامات والتنبيهات الحديثة */
+.notification { 
+    position: fixed; top: -100px; left: 50%; 
+    transform: translateX(-50%); padding: 12px 25px; 
+    border-radius: 15px; color: white; z-index: 10000; 
+    box-shadow: 0 15px 35px rgba(0,0,0,0.5); 
+    border: 1px solid rgba(255,255,255,0.1); 
+    backdrop-filter: blur(15px);
+    transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px; font-weight: bold; min-width: 200px;
+}
+
+.notification.show { top: 20px; }
+
+.notification.success { background: linear-gradient(135deg, rgba(46, 213, 115, 0.9), rgba(46, 213, 115, 0.7)); border-color: #2ed573; }
+.notification.error { background: linear-gradient(135deg, rgba(255, 71, 87, 0.9), rgba(255, 71, 87, 0.7)); border-color: #ff4757; }
+.notification.info { background: linear-gradient(135deg, rgba(255, 215, 0, 0.9), rgba(255, 107, 0, 0.7)); border-color: #FFD700; color: #000; }
+
+@keyframes slideIn { from { transform: translateX(-100%); } to { transform: translateX(0); } }

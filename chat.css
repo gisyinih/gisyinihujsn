@@ -1,0 +1,27 @@
+/* تنسيقات الدردشة وحقل الإرسال */
+.chat-area { flex: 1; display: flex; flex-direction: column; position: relative; }
+.messages-container { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 15px; }
+
+.message { max-width: 80%; align-self: flex-start; }
+.message.my-message { align-self: flex-end; }
+.msg-wrapper { display: flex; gap: 10px; }
+.message.my-message .msg-wrapper { flex-direction: row-reverse; }
+
+.sender-avatar { width: 42px; height: 42px; border-radius: 12px; object-fit: cover; border: 2px solid var(--glass-border); cursor: pointer; }
+.msg-content-wrapper { background: rgba(255,255,255,0.06); border: 1px solid var(--glass-border); padding: 10px 15px; border-radius: 18px; border-top-right-radius: 2px; }
+.message.my-message .msg-content-wrapper { background: rgba(255,215,0,0.1); border-color: rgba(255,215,0,0.2); border-top-right-radius: 18px; border-top-left-radius: 2px; }
+
+.message-input-area {
+    background: var(--bg-card); padding: 12px 15px; display: flex; align-items: center; gap: 12px;
+    border-top: 1px solid var(--glass-border); backdrop-filter: blur(10px);
+}
+.message-input {
+    flex: 1; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border);
+    border-radius: 25px; padding: 12px 20px; color: #fff; font-size: 15px;
+}
+.send-btn { 
+    background: var(--royal-gradient) !important; color: #000 !important; 
+    width: 45px; height: 45px; border-radius: 50%; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+    box-shadow: 0 4px 15px rgba(255,215,0,0.3);
+}

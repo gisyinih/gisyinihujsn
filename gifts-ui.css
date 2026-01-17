@@ -1,0 +1,54 @@
+/* تنسيق نظام الهدايا والأنميشن الاحتفالي */
+.gifts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.gift-item {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 215, 0, 0.1);
+    border-radius: 15px;
+    padding: 15px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.gift-item:hover {
+    background: rgba(255, 215, 0, 0.1);
+    transform: translateY(-5px);
+    border-color: var(--primary);
+}
+
+.gift-icon { font-size: 30px; margin-bottom: 8px; display: block; }
+.gift-name { font-size: 13px; font-weight: bold; color: #fff; }
+.gift-price { font-size: 11px; color: #ffd700; font-weight: bold; }
+
+/* أنميشن انفجار الهدايا */
+#giftAnimationContainer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.flying-gift {
+    font-size: 80px;
+    animation: giftPop 2.5s ease-out forwards;
+    filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.5));
+}
+
+@keyframes giftPop {
+    0% { transform: scale(0) rotate(0deg); opacity: 0; }
+    20% { transform: scale(1.5) rotate(20deg); opacity: 1; }
+    80% { transform: scale(1.2) rotate(-20deg); opacity: 1; }
+    100% { transform: scale(3) translateY(-100px); opacity: 0; }
+}

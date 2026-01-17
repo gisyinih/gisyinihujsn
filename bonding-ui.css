@@ -1,0 +1,42 @@
+/* تنسيق نظام الزواج والارتباط */
+.marriage-badge {
+    background: linear-gradient(135deg, #ff4757, #ff6b81);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-right: 5px;
+    box-shadow: 0 0 10px rgba(255, 71, 87, 0.3);
+}
+
+.partner-link {
+    color: #ff4757;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.proposal-card {
+    background: rgba(255, 71, 87, 0.1);
+    border: 1px solid #ff4757;
+    padding: 15px;
+    border-radius: 15px;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.heart-animation {
+    font-size: 30px;
+    color: #ff4757;
+    animation: heartBeat 1.2s infinite;
+}
+
+@keyframes heartBeat {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>الملف الشخصي - المملكة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { background: #000; background-image: radial-gradient(circle at center, #1a1a1a 0%, #000 100%); color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .profile-card { width: 100%; max-width: 450px; background: rgba(255,255,255,0.02); backdrop-filter: blur(25px); border: 1px solid rgba(255,215,0,0.1); border-radius: 35px; padding: 35px; text-align: center; position: relative; box-shadow: 0 20px 60px rgba(0,0,0,0.8); }
+        
+        .p-avatar { width: 130px; height: 130px; border-radius: 50%; border: 4px solid var(--primary); margin-bottom: 15px; object-fit: cover; box-shadow: 0 0 25px rgba(255,215,0,0.2); }
+        .p-name { font-size: 26px; font-weight: 900; color: #fff; margin-bottom: 5px; }
+        .p-rank { font-size: 12px; font-weight: bold; padding: 5px 20px; border-radius: 20px; background: var(--primary); color: #000; display: inline-block; margin-bottom: 25px; }
+        
+        .p-stats { display: flex; justify-content: space-around; background: rgba(255,255,255,0.03); padding: 20px; border-radius: 25px; margin-bottom: 30px; border: 1px solid rgba(255,255,255,0.05); }
+        .stat-box { display: flex; flex-direction: column; gap: 5px; }
+        .stat-val { color: var(--primary); font-weight: 900; font-size: 20px; }
+        .stat-lbl { font-size: 11px; color: #aaa; font-weight: bold; }
+
+        .bio-area { background: rgba(255,255,255,0.02); padding: 15px; border-radius: 15px; border: 1px dashed rgba(255,215,0,0.2); margin-bottom: 20px; text-align: right; }
+        .bio-title { font-size: 12px; color: var(--primary); margin-bottom: 8px; font-weight: 900; }
+        .bio-text { font-size: 14px; line-height: 1.6; color: #eee; }
+
+        .edit-section { display: none; margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px; }
+        .p-input { width: 100%; padding: 12px 15px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; color: #fff; margin-bottom: 15px; text-align: right; font-family: inherit; }
+        
+        .save-btn { width: 100%; padding: 15px; background: var(--royal-gradient); color: #000; border: none; border-radius: 15px; font-weight: 900; cursor: pointer; transition: 0.3s; }
+        .back-link { display: block; margin-top: 20px; color: #666; text-decoration: none; font-size: 13px; font-weight: bold; transition: 0.3s; }
+        .back-link:hover { color: var(--primary); }
+    </style>
+</head>
+<body>
+
+    <div class="profile-card">
+        <div id="loading" style="color:var(--primary); font-weight:900;">جاري فتح البوابة الملكية...</div>
+        
+        <div id="content" style="display:none">
+            <img id="pAvatar" src="" class="p-avatar">
+            <h2 id="pName" class="p-name"></h2>
+            <div id="pRank" class="p-rank"></div>
+
+            <div class="p-stats">
+                <div class="stat-box"><span class="stat-val" id="sPoints">0</span><span class="stat-lbl">النقاط</span></div>
+                <div class="stat-box"><span class="stat-val" id="sLevel">1</span><span class="stat-lbl">المستوى</span></div>
+                <div class="stat-box"><span class="stat-val" id="sXP">0</span><span class="stat-lbl">الخبرة</span></div>
+            </div>
+
+            <div class="bio-area">
+                <div class="bio-title"><i class="fas fa-quote-right"></i> النبذة الشخصية</div>
+                <div id="pBio" class="bio-text">لا توجد نبذة حالياً.</div>
+            </div>
+
+            <!-- قسم التعديل (يظهر لصاحب الملف فقط) -->
+            <div id="editSection" class="edit-section">
+                <input type="text" id="inputName" class="p-input" placeholder="اسم المستخدم الجديد">
+                <input type="text" id="inputAvatar" class="p-input" placeholder="رابط صورة الملف الشخصي">
+                <textarea id="inputBio" class="p-input" placeholder="اكتب نبذة عنك..." rows="3"></textarea>
+                <button class="save-btn" onclick="saveProfile()">حفظ التعديلات ✨</button>
+            </div>
+
+            <a id="backBtn" href="koml.html" class="back-link"><i class="fas fa-arrow-right"></i> العودة</a>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const targetUid = urlParams.get('uid');
+
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                const uidToLoad = targetUid || user.uid;
+                const isMyProfile = (uidToLoad === user.uid);
+                
+                db.ref('users/' + uidToLoad).on('value', snap => {
+                    const data = snap.val();
+                    if (data) {
+                        document.getElementById('loading').style.display = 'none';
+                        document.getElementById('content').style.display = 'block';
+                        
+                        document.getElementById('pAvatar').src = window.fixAvatar(data.avatar);
+                        document.getElementById('pName').textContent = data.username;
+                        document.getElementById('pRank').textContent = data.rank || 'عضو';
+                        document.getElementById('sPoints').textContent = data.points || 0;
+                        document.getElementById('sLevel').textContent = data.level || 1;
+                        document.getElementById('sXP').textContent = data.xp || 0;
+                        document.getElementById('pBio').textContent = data.bio || "عضو في مملكة ابن هادي الملكية ✨";
+
+                        if (isMyProfile) {
+                            document.getElementById('editSection').style.display = 'block';
+                            document.getElementById('inputName').value = data.username;
+                            document.getElementById('inputAvatar').value = data.avatar || '';
+                            document.getElementById('inputBio').value = data.bio || '';
+                        }
+                    }
+                });
+            } else { window.location.href = 'login.html'; }
+        });
+
+        function saveProfile() {
+            const user = firebase.auth().currentUser;
+            const updates = {
+                username: document.getElementById('inputName').value.trim(),
+                avatar: document.getElementById('inputAvatar').value.trim(),
+                bio: document.getElementById('inputBio').value.trim()
+            };
+            if (!updates.username) return alert("الاسم مطلوب!");
+            db.ref('users/' + user.uid).update(updates).then(() => {
+                alert("تم التحديث بنجاح! ✨");
+            });
+        }
+    </script>
+</body>
+</html>

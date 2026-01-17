@@ -1,0 +1,54 @@
+/* قائمة المتواجدين الجانبية المتحركة */
+.users-sidebar {
+    position: absolute;
+    right: -260px;
+    top: 0;
+    width: 250px;
+    height: 100%;
+    background: rgba(10, 10, 10, 0.95);
+    backdrop-filter: blur(20px);
+    border-left: 1px solid var(--glass-border);
+    z-index: 1500;
+    transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow-y: auto;
+    box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+}
+
+.users-sidebar.active {
+    right: 0;
+}
+
+.sidebar-header {
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--primary);
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.sidebar-header i {
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.sidebar-header i:hover {
+    color: #ff4757;
+    transform: rotate(90deg);
+}
+
+.user-item {
+    padding: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: 0.3s;
+}
+
+.user-item:hover {
+    background: rgba(255, 215, 0, 0.05);
+}

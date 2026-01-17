@@ -1,0 +1,24 @@
+/* تنسيق المحادثات الخاصة السرية */
+.private-chat-list { 
+    max-height: 250px; overflow-y: auto; 
+    margin-bottom: 15px; text-align: right; 
+    padding: 10px; background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+}
+
+.private-msg { 
+    background: rgba(255, 255, 255, 0.05); 
+    padding: 8px 12px; border-radius: 15px; 
+    margin-bottom: 10px; font-size: 13px; 
+    border-right: 3px solid var(--primary); 
+    max-width: 80%;
+}
+
+.private-msg.me { 
+    border-right: none; 
+    border-left: 3px solid #2ed573; 
+    background: rgba(46, 213, 115, 0.05);
+    margin-right: auto;
+}
+
+#privateInputContainer { margin-top: 10px; display: flex; gap: 5px; }

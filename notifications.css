@@ -1,0 +1,20 @@
+/* تنسيقات الإشعارات والتنبيهات الإدارية */
+.notification {
+    position: fixed; top: -100px; left: 50%; transform: translateX(-50%);
+    padding: 12px 25px; border-radius: 15px; background: rgba(10, 10, 10, 0.9);
+    backdrop-filter: blur(15px); color: white; z-index: 200000;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid var(--glass-border);
+    transition: 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); display: flex;
+    align-items: center; gap: 10px; font-weight: bold; min-width: 250px; justify-content: center;
+}
+.notification.show { top: 30px; }
+
+#adminGlobalAlert {
+    position: fixed; top: -400px; left: 50%; transform: translateX(-50%);
+    width: 92%; max-width: 450px; background: rgba(10, 10, 10, 0.95);
+    backdrop-filter: blur(20px); border: 2px solid var(--primary); border-radius: 25px;
+    padding: 25px; z-index: 150000; text-align: center;
+    transition: 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55); box-shadow: 0 0 40px rgba(0,0,0,0.9);
+}
+#adminGlobalAlert.show { top: 20px; }
+.alert-close { position: absolute; top: 15px; right: 15px; cursor: pointer; color: var(--text-dim); }

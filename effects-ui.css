@@ -1,0 +1,49 @@
+/* زخارف الأسماء الملكية الجديدة */
+.name-bg-neon { 
+    background: url('https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExamhjMnhkYWVlOG1uaW0wdmxqZHVrdnIzbXVoeHJ1dTFreG9hNWJnYiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/26xBAyay0HTbmlZmw/giphy.gif'); 
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; background-size: cover;
+}
+
+.name-bg-gem { 
+    background: url('https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExenFidW9maHBmaHBmaHBmaHBmaHBmaHBmaHBmaHBmaHBmaHBmaHAmZXA9djFfaW50ZXJuYWxfZ2lmX2J5X2lkJmN0PWc/7d09frO5YoN32Z1IXe/giphy.gif'); 
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; background-size: cover;
+}
+
+.name-bg-liquid-gold { 
+    background: url('https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExenFidW9maHBmaHBmaHBmaHBmaHBmaHBmaHBmaHBmaHBmaHBmaHAmZXA9djFfaW50ZXJuYWxfZ2lmX2J5X2lkJmN0PWc/KtDREXr8xq1eo/giphy.gif'); 
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; background-size: cover;
+}
+
+/* --- خلفيات فقاعة الاسم الجديدة (يمكن شراؤها) --- */
+
+.bubble-royal {
+    background: linear-gradient(135deg, #800000, #4a0000) !important;
+    border: 1px solid #FFD700 !important;
+    padding: 3px 10px !important;
+    border-radius: 50px !important;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+    color: #fff !important;
+}
+
+.bubble-dark-neon {
+    background: rgba(0, 0, 0, 0.8) !important;
+    border: 1px solid #00f2ff !important;
+    padding: 3px 10px !important;
+    border-radius: 8px !important;
+    box-shadow: 0 0 15px rgba(0, 242, 255, 0.4);
+}
+
+.bubble-gold-animate {
+    background: url('https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExenFidW9maHBmaHBmaHBmaHBmaHBmaHBmaHBmaHBmaHBmaHBmaHAmZXA9djFfaW50ZXJuYWxfZ2lmX2J5X2lkJmN0PWc/3o7TKMGpxasxsfCA0w/giphy.gif') !important;
+    background-size: cover !important;
+    border: 2px solid #FFD700 !important;
+    padding: 3px 10px !important;
+    border-radius: 12px !important;
+    color: #000 !important;
+    font-weight: 900 !important;
+}
+
+/* التنسيقات العامة للنافذة */
+.bg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 15px; }
+.bg-option { height: 60px; border-radius: 10px; cursor: pointer; border: 2px solid transparent; transition: 0.3s; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; background: rgba(255,255,255,0.05); color: #fff; text-align: center; overflow: hidden; }
+.bg-option:hover { border-color: var(--primary); background: rgba(255,255,255,0.1); }

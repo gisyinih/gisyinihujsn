@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مملكة ابن هادي - الغرفة الملكية</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="backgrounds.css">
+    <script>
+        // المحرك الفوري لتبديل الخلفيات بجدارة مع العزل لكل غرفة
+        window.changeBackground = function(bgClass) {
+            const body = document.body;
+            if (!body || !window.roomId) return;
+            const classesToRemove = Array.from(body.classList).filter(c => c.startsWith('bg-local'));
+            body.classList.remove(...classesToRemove, 'bg-default');
+            if (!bgClass || bgClass === 'bg-default') body.classList.add('bg-default');
+            else body.classList.add(bgClass);
+            localStorage.setItem('chatBg_' + window.roomId, bgClass);
+            const modal = document.getElementById('bgModal');
+            if (modal) modal.style.display = 'none';
+        };
+    </script>
+</head>
+<body id="mainBody" class="bg-default">
+
+<!-- شريط الأيقونات العلوي -->
+<div class="top-icons-bar">
+    <div class="side-icon" id="btnToggleUsers" title="الأعضاء"><i class="fas fa-users"></i><div class="badge" id="onlineBadge">0</div></div>
+    <div class="side-icon" id="btnFriends" title="طلباتي"><i class="fas fa-user-plus"></i><div class="badge" id="friendBadge">0</div></div>
+    <div class="side-icon" onclick="window.location.href='profile.html'" title="ملفي الشخصي"><i class="fas fa-user-circle"></i></div>
+    <div class="side-icon" id="btnLeaderboard" title="الأوائل"><i class="fas fa-trophy"></i></div>
+    <div class="side-icon" id="btnMarriageModal" title="الزواج"><i class="fas fa-heart"></i><div class="badge" id="marriageBadge">0</div></div>
+    <div class="side-icon" title="إعدادات الغرفة" onclick="window.location.href='room-settings.html?roomId=' + window.roomId"><i class="fas fa-cog"></i></div>
+    <div class="side-icon" onclick="window.location.href='rooms.html'" title="خروج"><i class="fas fa-sign-out-alt"></i></div>
+</div>
+
+<div id="giftAnimationContainer"></div>
+
+<div class="main-layout">
+    <div class="chat-area">
+        <div class="messages-container" id="messagesContainer"></div>
+        <div class="message-input-area">
+            <div class="grid-menu-container">
+                <button class="grid-btn" onclick="window.toggleQuickTools()"><i class="fas fa-plus"></i></button>
+                <div id="quickTools">
+                    <div class="tool-item" onclick="document.getElementById('nameBgModal').style.display='flex'; window.toggleQuickTools()"><i class="fas fa-magic" style="color:#ff00ff"></i><span>زخرفة</span></div>
+                    <div class="tool-item" onclick="document.getElementById('bgModal').style.display='flex'; window.toggleQuickTools()"><i class="fas fa-palette" style="color:#00f2ff"></i><span>خلفيات</span></div>
+                    <div class="tool-item" onclick="document.getElementById('storeModal').style.display='flex'; window.renderStore(); window.toggleQuickTools()"><i class="fas fa-shopping-bag" style="color:#FFD700"></i><span>المتجر</span></div>
+                    <div class="tool-item" onclick="document.getElementById('giftModal').style.display='flex'; window.renderGifts(); window.toggleQuickTools()"><i class="fas fa-gift" style="color:#ff4757"></i><span>هدايا</span></div>
+                </div>
+            </div>
+            <input type="text" class="message-input" id="messageInput" placeholder="اكتب هنا...">
+            <button class="send-btn" id="btnSend"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+    
+    <div class="users-sidebar" id="usersSidebar">
+        <div class="sidebar-header"><span>المتواجدون</span><i class="fas fa-times close-sidebar" onclick="window.toggleUsersList()"></i></div>
+        <div class="sidebar-content"><div id="adminList"></div><div id="userList"></div></div>
+    </div>
+</div>
+
+<!-- النوافذ المنبثقة المستقرة -->
+<div id="userOptionsModal" class="modal-overlay" onclick="if(event.target==this) this.style.display='none'">
+    <div class="user-modal">
+        <i class="fas fa-times close-x" style="position: absolute; top: 15px; right: 15px; color: #666; cursor: pointer;" onclick="document.getElementById('userOptionsModal').style.display='none'"></i>
+        <img id="selectedUserAvatar" src="" class="modal-avatar" style="width: 85px; height: 85px; border-radius: 50%; border: 3px solid var(--primary); margin-bottom: 10px; object-fit: cover;">
+        <h3 id="selectedUserName" style="color:#fff; margin-bottom:5px; font-weight: 900;"></h3>
+        <div id="selectedUserRankBadge" class="rank-badge" style="background: var(--primary); color: #000; padding: 4px 15px; border-radius: 20px; font-size: 11px; font-weight: 900; display: inline-block; margin-bottom: 20px;"></div>
+        <div class="options-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <button class="opt-btn primary" onclick="window.location.href='profile.html?uid=' + window.selectedUserId" style="grid-column: span 2; background: var(--royal-gradient); color: #000; border: none; padding: 10px; border-radius: 10px; font-weight: 900;"><i class="fas fa-user-circle"></i> الملف الشخصي</button>
+            <button class="opt-btn" onclick="window.mentionUser(document.getElementById('selectedUserName').textContent); document.getElementById('userOptionsModal').style.display='none'"><i class="fas fa-at"></i> منشن</button>
+            <button class="opt-btn" onclick="window.openPrivateChatWithSelected()"><i class="fas fa-user-secret"></i> سرية</button>
+            <button class="opt-btn" onclick="document.getElementById('giftModal').style.display='flex'; window.renderGifts();"><i class="fas fa-gift"></i> إهداء</button>
+            <button class="opt-btn" onclick="window.sendMarriageProposal()"><i class="fas fa-ring"></i> زواج</button>
+        </div>
+        <div id="adminOptions" style="display:none; border-top:1px solid #333; margin-top:20px; padding-top:20px;">
+            <div style="color:var(--primary); font-size:11px; margin-bottom:10px; font-weight:900;">إدارة الرتب والعقوبات</div>
+            <select id="punishDuration" style="width:100%; background:#111; color:#fff; border:1px solid var(--primary); padding:8px; border-radius:10px; margin-bottom:10px; font-size:12px;">
+                <option value="15">15 دقيقة</option><option value="60">ساعة واحدة</option><option value="1440">يوم كامل</option><option value="forever">حظر نهائي</option>
+            </select>
+            <div class="options-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <button class="opt-btn" onclick="window.changeRank('مدير')">مدير</button>
+                <button class="opt-btn" onclick="window.changeRank('مشرف')">مشرف</button>
+                <button class="opt-btn danger" onclick="window.removeRank()">سحب الرتبة</button>
+                <button class="opt-btn danger" onclick="window.punishUser('kick')">طرد مؤقت</button>
+                <button class="opt-btn danger" onclick="window.punishUser('ban')" style="grid-column: span 2;">حظر من الغرفة</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- النوافذ الأخرى المحدثة -->
+<div id="bgModal" class="modal-overlay" onclick="if(event.target==this) this.style.display='none'"><div class="user-modal" style="max-width: 550px;"><i class="fas fa-times close-x" onclick="document.getElementById('bgModal').style.display='none'"></i><h3 style="margin-bottom:20px;">مكتبة الخلفيات</h3><div class="bg-grid-royal">
+    <div class="bg-card-option" style="background:#111; display:flex; align-items:center; justify-content:center; border: 1px solid var(--primary);" onclick="window.changeBackground('bg-default')"><span style="font-size:10px;">الأصلية</span></div>
+    <div class="bg-card-option" style="background-image:url('خلفيات/images.jfif');" onclick="window.changeBackground('bg-local-1')"></div>
+    <div class="bg-card-option" style="background-image:url('خلفيات/images (1).jfif');" onclick="window.changeBackground('bg-local-2')"></div>
+    <div class="bg-card-option" style="background-image:url('خلفيات/خلفيات-بنات-كول-300x293.jpg');" onclick="window.changeBackground('bg-local-3')"></div>
+    <div class="bg-card-option" style="background-image:url('خلفيات/خلفيات-بنات-كول-2-300x300.jpg');" onclick="window.changeBackground('bg-local-4')"></div>
+    <div class="bg-card-option" style="background-image:url('خلفيات/خلفيات-بنات-كول-3-240x300.jpg');" onclick="window.changeBackground('bg-local-5')"></div>
+    <div class="bg-card-option" style="background-image:url('خلفيات/خلفيات-بنات-كول-4-564x470.jpg');" onclick="window.changeBackground('bg-local-6')"></div>
+    <div class="bg-card-option" style="background-image:url('خلفيات/خلفيات-بنات-فخمة-1-200x300.jpg');" onclick="window.changeBackground('bg-local-7')"></div>
+    <div class="bg-card-option" style="background-image:url('خلفيات/تنزيل.jfif');" onclick="window.changeBackground('bg-local-8')"></div>
+    <div class="bg-card-option" style="background-image:url('خلفيات/images (2).jfif');" onclick="window.changeBackground('bg-local-9')"></div>
+    <div class="bg-card-option" style="background-image:url('خلفيات/images (3).jfif');" onclick="window.changeBackground('bg-local-10')"></div>
+    <div class="bg-card-option" style="background-image:url('خلفيات/images (4).jfif');" onclick="window.changeBackground('bg-local-11')"></div>
+    <div class="bg-card-option" style="background-image:url('خلفيات/images (5).jfif');" onclick="window.changeBackground('bg-local-12')"></div>
+    <div class="bg-card-option" style="background-image:url('خلفيات/images (6).jfif');" onclick="window.changeBackground('bg-local-13')"></div>
+    <div class="bg-card-option" style="background-image:url('خلفيات/images (7).jfif');" onclick="window.changeBackground('bg-local-14')"></div>
+</div></div></div>
+
+<div id="nameBgModal" class="modal-overlay" onclick="if(event.target==this) this.style.display='none'"><div class="user-modal"><i class="fas fa-times close-x" onclick="document.getElementById('nameBgModal').style.display='none'"></i><h3>الزخرفة الملكية</h3><div class="bg-grid">
+    <div class="bg-option" onclick="window.changeNameBg('name-bg-gold-sparkle')">ذهب متلألئ</div><div class="bg-option" onclick="window.changeNameBg('name-bg-love-hearts')">قلوب الحب</div><div class="bg-option" onclick="window.changeNameBg('name-bg-blue-abstract')">أزرق سحري</div><div class="bg-option" onclick="window.changeNameBg('name-bg-blue-heart')">قلب أزرق</div><div class="bg-option" onclick="window.changeNameBg('name-bg-golden-shine')">بريق ذهبي</div><div class="bg-option" onclick="window.changeNameBg('name-bg-purple-pink')">بنفسجي كول</div><div class="bg-option" onclick="window.changeNameBg('name-bg-blue-sparkle')">نجوم زرقاء</div><div class="bg-option" onclick="window.changeNameBg('name-bg-red-fire')">لهب أحمر</div><div class="bg-option" onclick="window.changeNameBg('name-bg-silver-glitter')">فضة لامعة</div>
+</div></div></div>
+
+<div id="giftModal" class="modal-overlay" onclick="if(event.target==this) this.style.display='none'"><div class="user-modal"><h3>الهدايا الملكية</h3><div class="gifts-grid" id="giftsGrid"></div></div></div>
+<div id="storeModal" class="modal-overlay" onclick="if(event.target==this) this.style.display='none'"><div class="user-modal"><h3>المتجر الملكي</h3><div class="store-grid" id="storeItemsList"></div></div></div>
+<div id="leaderboardModal" class="modal-overlay" onclick="if(event.target==this) this.style.display='none'"><div class="user-modal"><h3>لوحة العمالقة</h3><div id="leaderboardList"></div></div></div>
+<div id="marriageModal" class="modal-overlay" onclick="if(event.target==this) this.style.display='none'"><div class="user-modal"><h3>الزواج</h3><div id="marriageRequestList"></div></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+<script src="firebase-config.js"></script>
+<script src="chat-logic.js"></script>
+<script src="user-system.js"></script>
+<script src="store-system.js"></script>
+<script src="ui-effects.js"></script>
+<script src="leaderboard.js"></script>
+<script src="friends-system.js"></script>
+<script src="gifts.js"></script>
+<!-- تفعيل ملفات البوتات -->
+<script src="welcome-bot.js"></script>
+<script src="games-logic.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>

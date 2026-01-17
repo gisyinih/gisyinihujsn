@@ -1,0 +1,29 @@
+/* تنسيق شريط التحكم العلوي والأيقونات */
+.control-bar { 
+    background: rgba(10, 10, 10, 0.8); 
+    backdrop-filter: blur(20px); 
+    padding: 10px 20px; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    border-bottom: 1px solid var(--glass-border); 
+    z-index: 100; 
+}
+
+.room-info { display: flex; align-items: center; gap: 12px; }
+.room-title { font-size: 17px; font-weight: 900; color: var(--primary); text-shadow: 0 0 10px rgba(255,215,0,0.3); }
+
+.control-icons { display: flex; gap: 12px; align-items: center; }
+.control-icon { 
+    text-align: center; cursor: pointer; color: #fff; 
+    transition: 0.3s; min-width: 45px; position: relative;
+}
+.control-icon:hover { color: var(--primary); transform: translateY(-2px); }
+.control-icon i { font-size: 18px; }
+.control-icon span { display: block; font-size: 9px; margin-top: 4px; opacity: 0.8; }
+
+.badge { 
+    position: absolute; top: -5px; right: 0; background: #ff4757; 
+    color: white; font-size: 9px; padding: 2px 5px; 
+    border-radius: 50%; font-weight: bold; box-shadow: 0 0 5px #ff4757;
+}
